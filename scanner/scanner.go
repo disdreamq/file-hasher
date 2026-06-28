@@ -3,14 +3,13 @@ package scanner
 import (
 	"context"
 	"io/fs"
-	"os"
 	"path/filepath"
 	"sync/atomic"
 )
 
 func Scan(ctx context.Context, path string, filesTotal *atomic.Int64, files chan string) {
 	defer close(files)
-	err := filepath.WalkDir(path, func(path string, d fs.DirEntry, err error) error {
+	filepath.WalkDir(path, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return nil
 		}
@@ -27,8 +26,4 @@ func Scan(ctx context.Context, path string, filesTotal *atomic.Int64, files chan
 		}
 		return nil
 	})
-
-	if err != nil {
-		os.Exit(1)
-	}
 }

@@ -28,7 +28,7 @@ func Run(basePath string, workers int, ctx context.Context) {
 
 	go scanner.Scan(ctx, basePath, &filesTotal, files)
 	go progress.ProgressLine(ctx, &filesTotal, &filesDone)
-	go ProcessResult(ctx, res, &filesDone, &filesTotal)
+	go ProcessResult(ctx, res, &filesDone, &filesTotal, &wg)
 
 	for i := 0; i < workers; i++ {
 		wg.Add(1)

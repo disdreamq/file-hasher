@@ -38,7 +38,7 @@ func calculateHash(path string) Hash {
 	h := sha256.New()
 	buf := make([]byte, 32*1024)
 	if _, err := io.CopyBuffer(h, f, buf); err != nil {
-		return ""
+		return Hash("Error")
 	}
 
 	return Hash(fmt.Sprintf("%x", h.Sum(nil)))
