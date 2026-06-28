@@ -5,12 +5,11 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
-	"sync"
 	"sync/atomic"
 )
 
-func Scan(ctx context.Context, path string, filesTotal *atomic.Int64, files chan string, wgScan *sync.WaitGroup) {
-	defer wgScan.Done()
+func Scan(ctx context.Context, path string, filesTotal *atomic.Int64, files chan string) {
+	defer close(files)
 	err := filepath.WalkDir(path, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return nil
