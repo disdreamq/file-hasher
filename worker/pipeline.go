@@ -22,21 +22,20 @@ func Run(basePath string, workers int, ctx context.Context) {
 	res := make(chan Result, 2048)
 
 	wg := sync.WaitGroup{}
-	wgScan := sync.WaitGroup{}
 	wgResult := sync.WaitGroup{}
 
 	wgResult.Add(1)
-	wgScan.Add(1)
 
-	go scanner.Scan(ctx, basePath, &filesTotal, files, &wgScan)
+	go scanner.Scan(ctx, basePath, &filesTotal, files)
+	go progress.ProgressLine(ctx, &filesTotal, &filesDone)
 	go ProcessResult(ctx, res, &filesDone, &filesTotal)
-	go progress.ProgressLine(ctx, &filesTotal, &filesDone, &wgScan, files)
 
 	for i := 0; i < workers; i++ {
 		wg.Add(1)
 		go ProcessFile(ctx, &filesDone, files, res, &wg)
 	}
-	// files <- basePath
+
 	wg.Wait()
 	close(res)
+
 }
