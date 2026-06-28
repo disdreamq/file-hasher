@@ -1,6 +1,7 @@
 package worker
 
 import (
+	"context"
 	"sync"
 	"sync/atomic"
 
@@ -13,8 +14,8 @@ type Result struct {
 	Hash Hash
 }
 
-func Run(basePath string, workers int) {
-	var filesTotal int64 = 0
+func Run(basePath string, workers int, ctx context.Context) {
+	var filesTotal atomic.Int64
 	var filesDone atomic.Int64
 
 	files := make(chan string, 5000)
@@ -27,15 +28,15 @@ func Run(basePath string, workers int) {
 	wgResult.Add(1)
 	wgScan.Add(1)
 
-	go scanner.Scan(basePath, &filesTotal, files, &wgScan)
-	go ProcessResult(res, &filesDone, filesTotal)
-	go progress.ProgressLine(&filesTotal, &filesDone, &wgScan, files)
+	go scanner.Scan(ctx, basePath, &filesTotal, files, &wgScan)
+	go ProcessResult(ctx, res, &filesDone, &filesTotal)
+	go progress.ProgressLine(ctx, &filesTotal, &filesDone, &wgScan, files)
 
 	for i := 0; i < workers; i++ {
 		wg.Add(1)
-		go ProcessFile(&filesDone, files, res, &wg)
+		go ProcessFile(ctx, &filesDone, files, res, &wg)
 	}
-	files <- basePath
+	// files <- basePath
 	wg.Wait()
 	close(res)
 }
