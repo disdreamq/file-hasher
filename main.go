@@ -1,4 +1,4 @@
-package main
+﻿package main
 
 import (
 	"context"
@@ -6,7 +6,7 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/disdreamq/file-hasher/worker"
+	"github.com/meteoradev/file-hasher/worker"
 )
 
 func main() {
@@ -22,3 +22,4 @@ func main() {
 	worker.Run(*path, *workers, ctx)
 
 }
+

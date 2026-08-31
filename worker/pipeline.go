@@ -1,12 +1,12 @@
-package worker
+﻿package worker
 
 import (
 	"context"
 	"sync"
 	"sync/atomic"
 
-	"github.com/disdreamq/file-hasher/progress"
-	"github.com/disdreamq/file-hasher/scanner"
+	"github.com/meteoradev/file-hasher/progress"
+	"github.com/meteoradev/file-hasher/scanner"
 )
 
 type Result struct {
@@ -39,3 +39,4 @@ func Run(basePath string, workers int, ctx context.Context) {
 	close(res)
 
 }
+
